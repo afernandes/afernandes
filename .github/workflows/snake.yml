@@ -24,9 +24,12 @@ jobs:
             dist/github-snake-dark.svg?palette=github-dark
 
       # Published to a separate orphan branch so the daily regeneration never adds commits to main.
+      # dist/ is created by the action's Docker container as root, so publish from a runner-owned copy.
       - name: Push to output branch
-        working-directory: dist
         run: |
+          mkdir -p "$RUNNER_TEMP/snake"
+          cp dist/*.svg "$RUNNER_TEMP/snake/"
+          cd "$RUNNER_TEMP/snake"
           git init --initial-branch=output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
